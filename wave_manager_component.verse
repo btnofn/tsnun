@@ -41,22 +41,15 @@ lava_manager_component<public> := class<final_super>(component):
     # --- State ---
     var RestPositionUE : (/UnrealEngine.com/Temporary/SpatialMath:)vector3 = (/UnrealEngine.com/Temporary/SpatialMath:)vector3{X:=0.0, Y:=0.0, Z:=0.0}
     var RestRotationUE : (/UnrealEngine.com/Temporary/SpatialMath:)rotation = (/UnrealEngine.com/Temporary/SpatialMath:)rotation{}
-    var IsInitialized : logic = false
-
     OnBeginSimulation<override>():void =
         # Store the lava prop's initial position as the rest position
         InitialTransform := LavaProp.GetTransform()
         set RestPositionUE = InitialTransform.Translation
         set RestRotationUE = InitialTransform.Rotation
-        set IsInitialized = true
         spawn{ LavaLoop() }
 
     LavaLoop()<suspends>:void =
         loop:
-            if (not IsInitialized?):
-                Sleep(1.0)
-                continue
-
             # 1. Cooldown - safe period with no lava
             Sleep(CooldownTime)
 
