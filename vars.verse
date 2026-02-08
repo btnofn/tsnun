@@ -7,7 +7,8 @@ using { /Verse.org/SceneGraph }
 # Global Constants
 # MaxStackSize Removed (Use Controller.MaxCarryCapacity)
 BasePlayerSpeed<public> : float = 1.0 # Multiplier
-TsunamiSpeedDefault<public> : float = 500.0
+LavaDefaultMinHeight<public> : float = 500.0
+LavaDefaultMaxHeight<public> : float = 2000.0
 
 # Singleton / Global Access Pattern for Scene Graph Managers
 var GlobalMapManager<public> : weak_map(session, map_manager_component) = map{}
@@ -191,37 +192,18 @@ GetPaintFromIndex<public>(Index : int) : base_paint_enum =
         5 => base_paint_enum.DarkMatter
         _ => base_paint_enum.Default
 
-# Wave Definitions
-wave_definition<public> := class<concrete>:
+# Lava System Definitions
+lava_zone_config<public> := class<concrete>:
 
     @editable
-    Name : string = "Default Wave"
+    ZoneName : string = "Default Zone"
 
     @editable
-    SpeedKMH : float = 20.0 # Speed in Km/H
+    MinHeight : float = 500.0 # Minimum lava height (Unreal Units)
 
     @editable
-    # Pool of pre-placed Creative Props (Classic MoveTo System)
-    # Drag 5-10 duplicate props here in the Editor
-    PropsPool : []creative_prop = array{}
-    
-    # Runtime State Tracking (managed by Manager, matched by index or reference?)
-    # Since we can't edit checking 'IsBusy' on the prop directly without a wrapper or map.
-    # Map failed. 
-    # Let's try Map with checking 'if (creative_prop = creative_prop)'? No.
-    
-    # Alternative: The Manager builds the wrapper at runtime.
-    # We keep PropsPool as []creative_prop (Easy for User).
-    # The Manager converts this to internal list of Wrappers on Begin.
-    
+    MaxHeight : float = 2000.0 # Maximum lava height (Unreal Units)
+
     @editable
     Damage : float = 100.0
 
-wave_difficulty_enum<public> := enum:
-    VerySlow
-    Slow
-    Fast
-    VeryFast
-    Diabolical
-
- 

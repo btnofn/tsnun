@@ -85,11 +85,7 @@ money_zone_component<public> := class<final_super>(component):
         else:
             # Print("ERROR: money_zone_component needs a interactable_message_component on the same entity!")
 
-# Wave System Markers
-wave_start_component<public> := class<final_super>(component):
+# Lava System Marker (Attach to lava prop rest position entity)
+lava_zone_marker_component<public> := class<final_super>(component):
     @editable
-    Index : int = 0
-
-wave_end_component<public> := class<final_super>(component):
-    @editable
-    Index : int = 0
+    ZoneIndex : int = 0
