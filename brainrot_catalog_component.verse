@@ -191,19 +191,35 @@ brainrot_catalog_component<public> := class<final_super>(component):
         # 1. Build list of allowed entries
         var Pool : []brainrot_type = array{}
         if (AllowedIDs.Length = 0):
-            set Pool = Catalog 
+            set Pool = Catalog
         else:
             for (Item : Catalog):
                 for (Allowed : AllowedIDs):
                     if (Item.ID = Allowed):
                         set Pool += array{Item}
-        
+
         # 2. Pick Random
         if (Pool.Length > 0):
             Index := GetRandomInt(0, Pool.Length - 1)
             if (Item := Pool[Index]):
                 return option{Item}
-        
+
+        return false
+
+    # Returns a random brainrot of the given rarity from the catalog
+    GetRandomBrainrotFromRarity<public>(TargetRarity : brainrot_rarity) : ?brainrot_type =
+        # 1. Build pool of entries matching the target rarity
+        var Pool : []brainrot_type = array{}
+        for (Item : Catalog):
+            if (Item.Rarity = TargetRarity):
+                set Pool += array{Item}
+
+        # 2. Pick random from pool
+        if (Pool.Length > 0):
+            Index := GetRandomInt(0, Pool.Length - 1)
+            if (Item := Pool[Index]):
+                return option{Item}
+
         return false
 
     # Sorted List for Visual Indexing (1-Based)

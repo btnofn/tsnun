@@ -27,14 +27,15 @@ brainrot_component<public> := class<final_super>(component):
 
     # Dependency Injection (Simple Callback)
     var Zone : ?zone_component = false
+    var SpawnPointIndex : int = -1  # Index of the spawn point in the zone (-1 = unknown/legacy)
     
     # Visual Controller
     var InfosComponent : ?brainrot_infos_component = false
 
     # Called by Zone after Spawn
-    Init<public>(TheZone : zone_component):void =
+    Init<public>(TheZone : zone_component, ?PointIndex : int = -1):void =
         set Zone = option{TheZone}
-        # Print("[BrainrotComponent] Initialized with Zone reference.")
+        set SpawnPointIndex = PointIndex
 
     OnBeginSimulation<override>():void =
         MyEnt := Self.Entity
@@ -247,9 +248,9 @@ brainrot_component<public> := class<final_super>(component):
                     # Print("Inventory Full")
 
     RemoveBrainrot<public>():void =
-        # 1. Notify Zone
+        # 1. Notify Zone (pass spawn point index so it can free the slot)
         if (TheZone := Zone?):
-            TheZone.OnBrainrotRemoved()
+            TheZone.OnBrainrotRemoved(?SpawnPointIndex := SpawnPointIndex)
             
         # 2. Return to Pool
         if (Def := CurrentDefinition?, PM := GlobalPoolManager[GetSession()]):
@@ -270,6 +271,7 @@ brainrot_component<public> := class<final_super>(component):
         set IsExpired = false
         set CurrentMutation = brainrot_mutation.None
         set CurrentLevel = 0
+        set SpawnPointIndex = -1
         
         # Reset Components
         if (LC := LifetimeComponent?):
@@ -283,9 +285,8 @@ brainrot_component<public> := class<final_super>(component):
         # Print("[BrainrotComponent] State Reset for Recycling.")
         
     NotifyPickedUp<public>():void =
-        # Print("[BrainrotComponent] NotifyPickedUp triggered.")
         if (TheZone := Zone?):
-            TheZone.OnBrainrotRemoved()
+            TheZone.OnBrainrotRemoved(?SpawnPointIndex := SpawnPointIndex)
 
     EnsureVisualsValid<public>():void =
         # Print("[BrainrotComponent] Ensuring Visuals Valid...")

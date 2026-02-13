@@ -111,6 +111,15 @@ carried_item<public> := struct:
     Entity<public> : entity
     OriginalOwner<public> : ?agent = false  # Track for stealing logic
 
+# Weighted rarity entry for zone spawn configuration
+# Each zone defines an array of these to control spawn probabilities
+rarity_weight<public> := struct<concrete>:
+    @editable
+    Rarity : brainrot_rarity = brainrot_rarity.Common
+
+    @editable
+    Weight : int = 10  # Relative weight (e.g. Common=70, Rare=20, Epic=8, Legendary=2)
+
 GetMutationPrefab<public>(Mutation : brainrot_mutation) : entity =
     case(Mutation):
         brainrot_mutation.None => MutationEntities.PF_GoldMutation{}
