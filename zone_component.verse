@@ -85,9 +85,10 @@ zone_component<public> := class<final_super>(component):
         return false
 
     SpawnBrainrot():void =
-        # 1. Find a free spawn point
+        # 1. Find a free spawn point (call outside failable context to avoid no_rollback)
+        MaybeFreePoint := FindFreeSpawnPoint()
         var ActualIndex : int = 0
-        if (Idx := FindFreeSpawnPoint()?):
+        if (Idx := MaybeFreePoint?):
             set ActualIndex = Idx
         else:
             return
@@ -97,9 +98,10 @@ zone_component<public> := class<final_super>(component):
         if (PointEntity := SpawnPoints[ActualIndex]):
             set SpawnPos = PointEntity.GetGlobalTransform().Translation
 
-        # 3. Roll weighted rarity
+        # 3. Roll weighted rarity (call outside failable context to avoid no_rollback)
+        MaybeRarity := RollWeightedRarity()
         var ChosenRarity : brainrot_rarity = brainrot_rarity.Common
-        if (R := RollWeightedRarity()?):
+        if (R := MaybeRarity?):
             set ChosenRarity = R
         else:
             return
